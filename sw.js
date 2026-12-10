@@ -1,9 +1,17 @@
-const CACHE_NAME = 'notenbuch-v477';
+const CACHE_NAME = 'notenbuch-v478';
 const ASSETS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
+  // Jede Datei einzeln und am Cache vorbei holen (wie bei der Update-Prüfung), statt cache.addAll():
+  // addAll() respektiert den HTTP-Cache und könnte sonst ausgerechnet beim Installieren eine
+  // veraltete index.html erwischen und dauerhaft als "neueste Version" ablegen.
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    Promise.all(ASSETS.map((url) =>
+      fetch(url, {cache: 'no-store'}).then((res) => {
+        if(!res.ok) throw new Error('Abruf fehlgeschlagen: ' + url);
+        return caches.open(CACHE_NAME).then((cache) => cache.put(url, res));
+      })
+    )).then(() => self.skipWaiting())
   );
 });
 
