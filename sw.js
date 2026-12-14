@@ -1,4 +1,4 @@
-const CACHE_NAME = 'notenbuch-v528';
+const CACHE_NAME = 'notenbuch-v529';
 const ASSETS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -32,7 +32,10 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
         return networkResponse;
-      }).catch(() => cached);
+      }).catch((err) => {
+        if(cached) return cached;
+        throw err; // kein Cache-Fallback vorhanden -> echten Netzwerkfehler durchreichen statt "undefined" zurückzugeben
+      });
       return cached || fetchPromise;
     })
   );
