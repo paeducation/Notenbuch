@@ -1,4 +1,4 @@
-const CACHE_NAME = 'notenbuch-v548';
+const CACHE_NAME = 'notenbuch-v549';
 const ASSETS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
